@@ -241,6 +241,12 @@ with practice_tab:
                                 key="impromptu_recorder"
                             )
                             
+                            st.write("— or —")
+
+                            uploaded_file = st.file_uploader(
+                                "Upload a WAV file",
+                                type=["wav"])
+                            
                             # Handle recording for impromptu
                             if audio_bytes:
                                 st.session_state.audio_bytes = audio_bytes
@@ -285,6 +291,11 @@ with practice_tab:
                 icon_size="3x",
                 key="main_recorder"
             )
+            st.write("— or —")
+
+            uploaded_file = st.file_uploader(
+                "Upload a WAV file",
+                type=["wav"])
             
             if audio_bytes:
                 st.session_state.audio_bytes = audio_bytes
