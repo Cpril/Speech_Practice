@@ -1,5 +1,4 @@
 import streamlit as st
-from audio_recorder_streamlit import audio_recorder
 import numpy as np
 import scipy.io.wavfile as wavfile
 from io import BytesIO
@@ -19,6 +18,11 @@ from practice_modes import (
     get_random_topic,
     evaluate_performance
 )
+try:
+    from audio_recorder_streamlit import audio_recorder
+    AUDIO_AVAILABLE = True
+except ModuleNotFoundError:
+    AUDIO_AVAILABLE = False
 
 st.set_page_config(page_title="Speech Trainer", page_icon="🎮", layout="wide")
 
@@ -231,15 +235,19 @@ with practice_tab:
                                     st.session_state.prep_timer_active = False
                             
                             # Record button below timer
-                            st.markdown("### 🎙️ Record")
-                            audio_bytes = audio_recorder(
-                                text="🔴",
-                                recording_color="#e74c3c",
-                                neutral_color="#3498db",
+                            if AUDIO_AVAILABLE:
+                                audio_bytes = audio_recorder(
+                                text="🔴 Record",
+                                recording_color="#9b2226",
+                                neutral_color="#0a9396",
                                 icon_name="microphone",
                                 icon_size="2x",
                                 key="impromptu_recorder"
                             )
+                            else:
+                                st.warning("Install audio_recorder_streamlit to enable audio recording.")
+                                audio_bytes = None
+                            
                             
                             st.write("— or —")
 
@@ -280,17 +288,20 @@ with practice_tab:
         show_recorder = not is_impromptu or (is_impromptu and st.session_state.get('topic_revealed', False))
         
         if not st.session_state.show_analysis and not is_impromptu:
-            st.markdown("### 🎙️ START YOUR MISSION")
             
-            # Audio recorder for non-impromptu modes
-            audio_bytes = audio_recorder(
-                text="🔴 RECORD",
-                recording_color="#9b2226", 
+            st.markdown("### Start Your Mission")
+            if AUDIO_AVAILABLE:
+                audio_bytes = audio_recorder(
+                text="🔴 Record",
+                recording_color="#9b2226",
                 neutral_color="#0a9396",
                 icon_name="microphone",
-                icon_size="3x",
-                key="main_recorder"
+                icon_size="2x",
+                key="impromptu_recorder"
             )
+            else:
+                st.warning("Install audio_recorder_streamlit to enable audio recording.")
+                audio_bytes = None
             st.write("— or —")
 
             uploaded_file = st.file_uploader(
