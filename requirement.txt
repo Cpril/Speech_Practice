@@ -1,5 +1,0 @@
-streamlit>=1.31
-audio-recorder-streamlit==0.0.10
-numpy
-scipy
-google-generativeai

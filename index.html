@@ -1,0 +1,1098 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🎮 Speech Trainer</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Share+Tech+Mono&family=Inter:wght@300;400;500;600&display=swap');
+
+  :root {
+    --teal:    #0a9396;
+    --teal-light: #94d2bd;
+    --dark:    #001219;
+    --navy:    #005f73;
+    --red:     #9b2226;
+    --gold:    #e9d8a6;
+    --pink:    #fa709a;
+    --yellow:  #fee140;
+    --green:   #2ecc71;
+    --purple:  #9b59b6;
+    --filler:  #ffdd00;
+    --mispr:   #ff4444;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Inter', sans-serif;
+    background: #0d1b2a;
+    color: #e0e0e0;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ─── HEADER ─── */
+  .header {
+    background: linear-gradient(135deg, var(--teal), var(--teal-light));
+    padding: 28px 20px 20px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .header::before {
+    content:'';
+    position:absolute; inset:0;
+    background: radial-gradient(ellipse at 20% 50%, rgba(255,255,255,.08) 0%, transparent 60%),
+                radial-gradient(ellipse at 80% 50%, rgba(0,0,0,.15) 0%, transparent 60%);
+    pointer-events: none;
+  }
+  .header h1 {
+    font-family: 'Orbitron', sans-serif;
+    font-size: clamp(1.6rem, 4vw, 2.4rem);
+    font-weight: 900;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color:#fff;
+    position: relative;
+  }
+  .header p { color: rgba(255,255,255,.85); font-size:.95rem; margin-top:4px; position:relative; }
+
+  /* ─── TABS ─── */
+  .tabs {
+    display: flex;
+    background: #132238;
+    border-bottom: 2px solid #1e3a5f;
+  }
+  .tab {
+    flex:1; padding: 12px 8px; text-align:center;
+    font-size:.82rem; font-weight:600; letter-spacing:.5px;
+    color:#5a7a9a; cursor:pointer; border:none; background:none;
+    transition: color .2s, border-color .2s;
+    border-bottom: 3px solid transparent;
+    text-transform: uppercase;
+  }
+  .tab:hover { color:#8ab4d4; }
+  .tab.active { color:#fff; border-bottom-color: var(--teal); }
+
+  /* ─── PANELS ─── */
+  .panel { display:none; padding: 24px 20px; max-width:960px; margin:0 auto; }
+  .panel.active { display:block; }
+
+  /* ─── MODE GRID ─── */
+  .mode-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px,1fr));
+    gap: 12px;
+    margin-top: 16px;
+  }
+  .mode-card {
+    background: linear-gradient(145deg, #1a2f45, #132238);
+    border: 1px solid #2a4a6b;
+    border-radius: 12px;
+    padding: 18px 16px;
+    cursor: pointer;
+    transition: transform .18s, border-color .18s, box-shadow .18s;
+    text-align: center;
+  }
+  .mode-card:hover {
+    transform: translateY(-3px);
+    border-color: var(--teal);
+    box-shadow: 0 6px 20px rgba(10,147,150,.25);
+  }
+  .mode-card .icon { font-size:1.8rem; }
+  .mode-card .name { font-family:'Orbitron',sans-serif; font-size:.72rem; font-weight:700; letter-spacing:1px; margin-top:8px; color:#fff; }
+  .mode-card .desc { font-size:.72rem; color:#6a8ca8; margin-top:4px; line-height:1.4; }
+
+  /* ─── MISSION VIEW ─── */
+  .mission-header {
+    display: flex; align-items:center; gap:12px; margin-bottom:18px;
+  }
+  .back-btn {
+    background: #1a2f45; border:1px solid #2a4a6b; color:#8ab4d4;
+    padding: 6px 14px; border-radius:6px; cursor:pointer; font-size:.78rem;
+    transition: background .15s;
+  }
+  .back-btn:hover { background:#243d5c; }
+  .mission-header h2 { font-family:'Orbitron',sans-serif; font-size:.9rem; font-weight:700; letter-spacing:1.5px; color:#fff; }
+
+  .mission-body { display: grid; grid-template-columns: 1.7fr 1fr; gap:20px; }
+  @media(max-width:640px){ .mission-body { grid-template-columns:1fr; } }
+
+  /* ─── CARDS ─── */
+  .card {
+    background: #1a2f45; border-radius:12px; padding:18px;
+    border:1px solid #2a4a6b; margin-bottom:14px;
+  }
+  .card h3 { font-size:.72rem; text-transform:uppercase; letter-spacing:1px; color: var(--teal-light); margin-bottom:10px; }
+
+  /* ─── TOPIC BOX ─── */
+  .topic-box {
+    background: linear-gradient(135deg, var(--pink), var(--yellow));
+    border-radius:12px; padding:20px; text-align:center; color:#333;
+    position:relative; overflow:hidden;
+  }
+  .topic-box .reveal-overlay {
+    position:absolute; inset:0;
+    background: linear-gradient(135deg, var(--pink), var(--yellow));
+    border-radius:12px;
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+    z-index:2; cursor:pointer; transition: opacity .3s;
+  }
+  .topic-box .reveal-overlay.hidden { opacity:0; pointer-events:none; }
+  .topic-box .reveal-overlay .lock { font-size:2rem; }
+  .topic-box .reveal-overlay span { font-size:.82rem; color:#555; margin-top:6px; }
+  .topic-box .topic-text { font-size:1.15rem; font-weight:600; position:relative; z-index:1; }
+  .roll-btn {
+    margin-top:8px; background:rgba(0,0,0,.15); border:none; color:#333;
+    padding:5px 14px; border-radius:20px; font-size:.75rem; cursor:pointer;
+  }
+  .roll-btn:hover { background:rgba(0,0,0,.25); }
+
+  /* ─── IMPROMPTU LAYOUT ─── */
+  .impromptu-row { display:grid; grid-template-columns:1.8fr 1fr; gap:14px; }
+  @media(max-width:500px){ .impromptu-row{grid-template-columns:1fr;} }
+
+  /* ─── PREP TIMER ─── */
+  .prep-timer {
+    background:#1a2f45; border-radius:12px; padding:16px; text-align:center;
+    border:1px solid #2a4a6b;
+  }
+  .prep-timer .label { font-size:.7rem; text-transform:uppercase; letter-spacing:1px; color:#6a8ca8; }
+  .prep-timer .time { font-family:'Orbitron',sans-serif; font-size:2rem; font-weight:700; margin:4px 0; transition: color .4s; }
+  .prep-timer.green .time { color: var(--green); }
+  .prep-timer.red   .time { color: var(--red); }
+  .prep-timer.done  .time { color: var(--teal-light); font-size:1.1rem; }
+
+  /* ─── TARGETS ─── */
+  .targets { display:grid; grid-template-columns:1fr 1fr; gap:6px; }
+  .target-item { font-size:.75rem; color:#8ab4d4; padding:4px 0; }
+  .target-item .t-icon { margin-right:4px; }
+
+  /* ─── TIPS ─── */
+  .tip {
+    border-left: 3px solid var(--gold);
+    background: rgba(233,216,166,.06);
+    padding: 7px 10px; border-radius: 0 6px 6px 0;
+    font-size:.74rem; color:#8ab4d4; margin-bottom:5px; line-height:1.45;
+  }
+
+  /* ─── RECORD BUTTON ─── */
+  .rec-wrap { text-align:center; margin:20px 0; }
+  .rec-btn {
+    width:88px; height:88px; border-radius:50%;
+    background: var(--teal); border: 4px solid var(--teal-light);
+    color:#fff; font-size:1.6rem; cursor:pointer;
+    display:flex; align-items:center; justify-content:center;
+    transition: background .2s, transform .15s, box-shadow .2s;
+    box-shadow: 0 4px 18px rgba(10,147,150,.4);
+  }
+  .rec-btn:hover { transform:scale(1.08); box-shadow: 0 6px 24px rgba(10,147,150,.5); }
+  .rec-btn.recording {
+    background: var(--red); border-color:#e74c3c;
+    box-shadow: 0 0 0 0 rgba(155,34,38,.5);
+    animation: pulse 1.2s infinite;
+  }
+  @keyframes pulse {
+    0%   { box-shadow: 0 0 0 0 rgba(155,34,38,.6); }
+    70%  { box-shadow: 0 0 0 14px rgba(155,34,38,0); }
+    100% { box-shadow: 0 0 0 0 rgba(155,34,38,0); }
+  }
+  .rec-label { font-size:.7rem; color:#6a8ca8; margin-top:6px; text-transform:uppercase; letter-spacing:1px; }
+
+  /* ─── RECORDING TIMER ─── */
+  .rec-timer {
+    background: linear-gradient(135deg, #1a2f45, #132238);
+    border:1px solid #2a4a6b; border-radius:10px;
+    padding: 10px 20px; text-align:center; margin:0 auto 10px; max-width:260px;
+    display:none;
+  }
+  .rec-timer.visible { display:block; }
+  .rec-timer .rt-label { font-size:.65rem; color:#6a8ca8; text-transform:uppercase; letter-spacing:1px; }
+  .rec-timer .rt-time { font-family:'Orbitron',sans-serif; font-size:1.5rem; font-weight:700; color:#fff; }
+  .rec-timer .rt-target { font-size:.68rem; color:#5a7a9a; }
+
+  /* ─── ANALYZE BUTTON ─── */
+  .analyze-btn {
+    display:block; width:100%; max-width:340px; margin:18px auto 0;
+    background: linear-gradient(135deg, var(--teal), var(--navy));
+    border:none; color:#fff; padding:13px; border-radius:8px;
+    font-family:'Orbitron',sans-serif; font-size:.78rem; font-weight:700; letter-spacing:1.5px;
+    cursor:pointer; transition: transform .15s, box-shadow .15s;
+    box-shadow: 0 4px 14px rgba(10,147,150,.35);
+  }
+  .analyze-btn:hover { transform:translateY(-2px); box-shadow:0 6px 20px rgba(10,147,150,.45); }
+  .analyze-btn:disabled { opacity:.4; cursor:not-allowed; transform:none; }
+
+  /* ─── SPINNER ─── */
+  .spinner-wrap { text-align:center; padding:40px 0; display:none; }
+  .spinner-wrap.visible { display:block; }
+  .spinner { width:40px; height:40px; border:4px solid #2a4a6b; border-top-color:var(--teal); border-radius:50%; animation:spin .7s linear infinite; margin:0 auto; }
+  @keyframes spin { to { transform:rotate(360deg); } }
+  .spinner-wrap p { color:#6a8ca8; font-size:.8rem; margin-top:10px; font-style:italic; }
+
+  /* ─── RESULTS ─── */
+  .results { display:none; }
+  .results.visible { display:block; }
+
+  .target-cards { display:grid; grid-template-columns:repeat(auto-fill,minmax(140px,1fr)); gap:10px; margin:14px 0; }
+  .target-card {
+    border-radius:10px; padding:14px 10px; text-align:center; color:#fff;
+  }
+  .target-card.pass { background: var(--teal); }
+  .target-card.fail { background: var(--red); }
+  .target-card .tc-label { font-size:.65rem; text-transform:uppercase; letter-spacing:.8px; opacity:.8; }
+  .target-card .tc-val  { font-family:'Orbitron',sans-serif; font-size:1.2rem; font-weight:700; margin:4px 0; }
+  .target-card .tc-target { font-size:.62rem; opacity:.7; }
+
+  /* ─── TRANSCRIPT ─── */
+  .transcript {
+    background:#132238; border:1px solid #2a4a6b; border-radius:10px;
+    padding:16px; font-size:.88rem; line-height:2.2; word-wrap:break-word;
+    margin:14px 0;
+  }
+  .transcript .w-mumble    { background:var(--purple); color:#fff; padding:1px 5px; border-radius:3px; }
+  .transcript .w-mispr     { background:var(--mispr);  color:#fff; padding:1px 5px; border-radius:3px; }
+  .transcript .w-filler    { background:var(--filler); color:#111; padding:1px 5px; border-radius:3px; }
+  .transcript .sentence-err { border-bottom: 2px dashed #ff6b6b; padding-bottom:2px; cursor:help; }
+
+  .legend { display:flex; gap:10px; flex-wrap:wrap; margin:10px 0 6px; }
+  .legend-item { display:flex; align-items:center; gap:5px; font-size:.7rem; color:#8ab4d4; }
+  .legend-swatch { width:18px; height:18px; border-radius:3px; display:inline-block; }
+  .legend-swatch.mumble  { background:var(--purple); }
+  .legend-swatch.mispr   { background:var(--mispr); }
+  .legend-swatch.filler  { background:var(--filler); }
+  .legend-swatch.grammar { border-bottom:2px dashed #ff6b6b; background:transparent; }
+
+  /* ─── RECOMMENDATIONS ─── */
+  .rec-item {
+    background:#1a2f45; border:1px solid #2a4a6b; border-radius:8px;
+    padding:10px 14px; margin-bottom:8px; font-size:.78rem; color:#c0d4e4;
+    display:flex; gap:10px; align-items:flex-start;
+  }
+  .rec-item .pri { font-family:'Orbitron',sans-serif; font-size:.6rem; font-weight:700;
+    background:var(--teal); color:#fff; padding:2px 7px; border-radius:10px; white-space:nowrap; flex-shrink:0; }
+  .rec-item .pri.p2 { background:var(--navy); }
+  .rec-item .pri.p3 { background:#2a4a6b; }
+
+  /* ─── ACTION BTNS ─── */
+  .action-row { display:flex; gap:10px; margin-top:22px; }
+  .action-btn {
+    flex:1; padding:11px; border-radius:8px; border:none; font-family:'Orbitron',sans-serif;
+    font-size:.68rem; font-weight:700; letter-spacing:1px; cursor:pointer;
+    transition: transform .15s, opacity .15s;
+  }
+  .action-btn:hover { transform:translateY(-2px); }
+  .action-btn.primary { background: var(--teal); color:#fff; }
+  .action-btn.secondary { background:#1a2f45; color:#8ab4d4; border:1px solid #2a4a6b; }
+
+  /* ─── HISTORY TAB ─── */
+  .stat-row { display:grid; grid-template-columns:repeat(auto-fill,minmax(130px,1fr)); gap:10px; margin-bottom:20px; }
+  .stat-box {
+    border-radius:10px; padding:16px 10px; text-align:center; color:#fff;
+  }
+  .stat-box:nth-child(odd)  { background: var(--dark); }
+  .stat-box:nth-child(even) { background: var(--navy); }
+  .stat-box .sb-label { font-size:.6rem; text-transform:uppercase; letter-spacing:1px; opacity:.7; }
+  .stat-box .sb-val   { font-family:'Orbitron',sans-serif; font-size:1.4rem; font-weight:700; margin-top:3px; }
+
+  .history-item {
+    background:#1a2f45; border:1px solid #2a4a6b; border-radius:10px;
+    padding:14px 16px; margin-bottom:8px; cursor:pointer; transition:border-color .18s;
+  }
+  .history-item:hover { border-color: var(--teal); }
+  .history-item .hi-head { display:flex; justify-content:space-between; align-items:center; }
+  .history-item .hi-mode { font-size:.75rem; font-weight:600; color:#fff; }
+  .history-item .hi-time { font-size:.68rem; color:#5a7a9a; }
+  .history-item .hi-body { display:none; margin-top:10px; padding-top:10px; border-top:1px solid #2a4a6b; }
+  .history-item.open .hi-body { display:block; }
+  .hi-stats { display:grid; grid-template-columns:1fr 1fr 1fr; gap:6px; font-size:.72rem; color:#8ab4d4; }
+  .hi-stats .hs-label { color:#5a7a9a; font-size:.62rem; text-transform:uppercase; }
+
+  /* ─── PROGRESS TAB (simple chart) ─── */
+  .chart-wrap { background:#132238; border:1px solid #2a4a6b; border-radius:10px; padding:16px; margin:14px 0; }
+  .chart-wrap h3 { font-size:.7rem; text-transform:uppercase; letter-spacing:1px; color:var(--teal-light); margin-bottom:10px; }
+  canvas { width:100%; height:180px; }
+
+  .improve-row { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin-top:16px; }
+  .improve-card {
+    border-radius:10px; padding:14px 10px; text-align:center; color:#fff;
+  }
+  .improve-card .ic-label { font-size:.6rem; text-transform:uppercase; letter-spacing:.8px; opacity:.7; }
+  .improve-card .ic-val   { font-family:'Orbitron',sans-serif; font-size:1.1rem; font-weight:700; margin:3px 0; }
+  .improve-card .ic-delta { font-size:.7rem; }
+
+  /* ─── EMPTY STATE ─── */
+  .empty { text-align:center; padding:60px 20px; color:#5a7a9a; font-size:.85rem; }
+
+  /* ─── NEW SESSION BTN ─── */
+  .new-session-btn {
+    display:block; margin:0 auto 18px; background:#1a2f45; border:1px solid #2a4a6b;
+    color:#8ab4d4; padding:7px 18px; border-radius:20px; font-size:.75rem; cursor:pointer;
+    transition:border-color .15s;
+  }
+  .new-session-btn:hover { border-color: var(--teal); color:#fff; }
+
+  /* ─── AUDIO PLAYER ─── */
+  audio { width:100%; margin:10px 0; border-radius:6px; }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="header">
+  <h1>🎮 Speech Trainer</h1>
+  <p>Level Up Your Public Speaking Skills</p>
+</div>
+
+<!-- TABS -->
+<div class="tabs">
+  <button class="tab active" onclick="switchTab('practice')">🎯 Practice</button>
+  <button class="tab"        onclick="switchTab('history')">📚 History</button>
+  <button class="tab"        onclick="switchTab('progress')">📈 Stats</button>
+</div>
+
+<!-- ═══ PRACTICE PANEL ═══ -->
+<div class="panel active" id="panel-practice">
+
+  <!-- MODE SELECT -->
+  <div id="mode-select">
+    <button class="new-session-btn" onclick="newSession()">🔄 Start New Session (Clear History)</button>
+    <div class="mode-grid" id="modeGrid"></div>
+  </div>
+
+  <!-- MISSION VIEW -->
+  <div id="mission-view" style="display:none;">
+    <div class="mission-header">
+      <button class="back-btn" onclick="backToModes()">⬅️ Back</button>
+      <h2 id="missionTitle"></h2>
+    </div>
+
+    <div class="mission-body">
+      <!-- LEFT -->
+      <div>
+        <!-- TOPIC (impromptu or interview) -->
+        <div id="topicSection" style="display:none; margin-bottom:14px;">
+          <div class="topic-box" id="topicBox">
+            <div class="reveal-overlay" id="revealOverlay" onclick="revealTopic()">
+              <div class="lock">🔒</div>
+              <span>Click to reveal your topic</span>
+            </div>
+            <div class="topic-text" id="topicText"></div>
+            <button class="roll-btn" id="rollBtn" onclick="rollTopic()" style="display:none;">🎲 Roll New Topic</button>
+          </div>
+        </div>
+
+        <!-- TARGETS -->
+        <div class="card">
+          <h3>🎯 Targets</h3>
+          <div class="targets" id="targetsDisplay"></div>
+        </div>
+
+        <!-- RECORDING AREA (non-impromptu) -->
+        <div id="mainRecArea">
+          <div class="rec-timer" id="recTimer">
+            <div class="rt-label">⏺ Recording</div>
+            <div class="rt-time" id="rtTime">0.0s</div>
+            <div class="rt-target" id="rtTarget"></div>
+          </div>
+          <div class="rec-wrap">
+            <button class="rec-btn" id="recBtn" onclick="toggleRecord()">🎤</button>
+            <div class="rec-label" id="recLabel">Tap to Record</div>
+          </div>
+        </div>
+
+        <!-- ANALYZE BTN -->
+        <button class="analyze-btn" id="analyzeBtn" onclick="analyzeAudio()" style="display:none;" disabled>🚀 Analyze Performance</button>
+
+        <!-- SPINNER -->
+        <div class="spinner-wrap" id="spinner">
+          <div class="spinner"></div>
+          <p>AI is analyzing your speech…</p>
+        </div>
+
+        <!-- RESULTS -->
+        <div class="results" id="results">
+          <h3 style="font-size:.72rem;text-transform:uppercase;letter-spacing:1px;color:var(--teal-light);margin-bottom:8px;">Target Breakdown</h3>
+          <div class="target-cards" id="targetCards"></div>
+
+          <h3 style="font-size:.72rem;text-transform:uppercase;letter-spacing:1px;color:var(--teal-light);margin:16px 0 8px;">Transcript</h3>
+          <div class="legend">
+            <div class="legend-item"><div class="legend-swatch mumble"></div>Mumbled</div>
+            <div class="legend-item"><div class="legend-swatch mispr"></div>Mispronounced</div>
+            <div class="legend-item"><div class="legend-swatch filler"></div>Filler</div>
+            <div class="legend-item"><div class="legend-swatch grammar"></div>Grammar Error (hover)</div>
+          </div>
+          <div class="transcript" id="transcriptHTML"></div>
+
+          <audio id="audioPlayback" controls></audio>
+
+          <h3 style="font-size:.72rem;text-transform:uppercase;letter-spacing:1px;color:var(--teal-light);margin:16px 0 8px;">💡 Recommendations</h3>
+          <div id="recsHTML"></div>
+
+          <div class="action-row">
+            <button class="action-btn primary"   onclick="retryMission()">🔄 Retry</button>
+            <button class="action-btn secondary" onclick="backToModes()">🎯 New Mission</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- RIGHT -->
+      <div>
+        <!-- IMPROMPTU: timer + recorder stacked here -->
+        <div id="impromptuSide" style="display:none;">
+          <div class="prep-timer green" id="prepTimer">
+            <div class="label">⏱️ Prep Time</div>
+            <div class="time" id="prepTime">30</div>
+          </div>
+          <div style="margin-top:14px;">
+            <div class="rec-timer" id="recTimerImp">
+              <div class="rt-label">⏺ Recording</div>
+              <div class="rt-time" id="rtTimeImp">0.0s</div>
+              <div class="rt-target" id="rtTargetImp"></div>
+            </div>
+            <div class="rec-wrap" style="margin:12px 0 0;">
+              <button class="rec-btn" id="recBtnImp" onclick="toggleRecord()" style="width:68px;height:68px;font-size:1.3rem;">🎤</button>
+              <div class="rec-label" id="recLabelImp">Tap to Record</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- TIPS (always shown on right) -->
+        <div class="card" id="tipsCard">
+          <h3>💡 Pro Tips</h3>
+          <div id="tipsDisplay"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ HISTORY PANEL ═══ -->
+<div class="panel" id="panel-history">
+  <div id="historyContent"></div>
+</div>
+
+<!-- ═══ PROGRESS PANEL ═══ -->
+<div class="panel" id="panel-progress">
+  <div id="progressContent"></div>
+</div>
+
+<script>
+// ════════════════════════════════════════════════════════════
+// DATA
+// ════════════════════════════════════════════════════════════
+const PRACTICE_MODES = {
+  elevator_pitch: {
+    name:"🏢 Elevator Pitch", desc:"30-60s pitch to sell an idea",
+    target:60, min:30, max:90,
+    goals:{ filler_pct:2, wpm_min:120, wpm_max:150, clarity_min:80 },
+    tips:["Start with a hook","State the problem clearly","End with a call to action","Practice without notes"]
+  },
+  presentation: {
+    name:"📊 Presentation", desc:"5-10 min formal presentation",
+    target:300, min:180, max:600,
+    goals:{ filler_pct:3, wpm_min:110, wpm_max:140, clarity_min:85 },
+    tips:["Clear intro, body, conclusion","Use transitions between points","Pace yourself","Practice opening & closing"]
+  },
+  impromptu: {
+    name:"💭 Impromptu", desc:"1-2 min on a random topic",
+    target:90, min:60, max:120,
+    goals:{ filler_pct:5, wpm_min:100, wpm_max:160, clarity_min:70 },
+    tips:["Take 5-10s to organize","Use: Point → Reason → Example","Pausing is okay","Practice thinking on your feet"]
+  },
+  interview: {
+    name:"💼 Interview", desc:"Answer interview questions",
+    target:120, min:60, max:180,
+    goals:{ filler_pct:2, wpm_min:110, wpm_max:130, clarity_min:85 },
+    tips:["Use STAR method","Be specific with examples","Speak clearly & confidently","Pause before answering"]
+  },
+  storytelling: {
+    name:"📖 Storytelling", desc:"Tell an engaging story",
+    target:180, min:120, max:300,
+    goals:{ filler_pct:4, wpm_min:100, wpm_max:150, clarity_min:75 },
+    tips:["Set the scene vividly","Build tension","Include dialogue","End with a clear lesson"]
+  },
+  debate: {
+    name:"⚖️ Debate", desc:"Present a persuasive argument",
+    target:180, min:120, max:240,
+    goals:{ filler_pct:2.5, wpm_min:120, wpm_max:150, clarity_min:85 },
+    tips:["State your position upfront","Support with evidence","Address counterarguments","Use confident language"]
+  },
+  free_practice: {
+    name:"🎤 Free Practice", desc:"Practice without constraints",
+    target:120, min:30, max:600,
+    goals:{ filler_pct:5, wpm_min:80, wpm_max:180, clarity_min:60 },
+    tips:["Focus on one area","Experiment with styles","Don't chase perfection","Build your confidence"]
+  }
+};
+
+const INTERVIEW_QUESTIONS = [
+  "Tell me about yourself","What are your greatest strengths?","What is your biggest weakness?",
+  "Why do you want to work here?","Where do you see yourself in 5 years?",
+  "Tell me about a time you faced a challenge","Describe a time you showed leadership",
+  "How do you handle stress?","What makes you unique?","Why should we hire you?"
+];
+const IMPROMPTU_TOPICS = [
+  "The importance of failure in success","Technology and human connection",
+  "My favorite childhood memory","If I could change one thing about the world",
+  "The best advice I ever received","What makes a great leader",
+  "The role of education in society","Work-life balance in the modern world",
+  "The impact of social media","A skill everyone should learn",
+  "The meaning of success","Climate change and individual responsibility",
+  "The power of kindness","Innovation vs. tradition","What I'm most passionate about"
+];
+
+// ════════════════════════════════════════════════════════════
+// STATE
+// ════════════════════════════════════════════════════════════
+let state = {
+  currentMode: null,
+  topicRevealed: false,
+  currentTopic: null,
+  isRecording: false,
+  mediaRecorder: null,
+  audioChunks: [],
+  audioBlob: null,
+  recordStartTime: null,
+  recTimerInterval: null,
+  prepTimerInterval: null,
+  history: [],       // in-memory session history
+  analysisResult: null,
+  duration: 0
+};
+
+// ════════════════════════════════════════════════════════════
+// INIT
+// ════════════════════════════════════════════════════════════
+function init() {
+  renderModeGrid();
+}
+
+function renderModeGrid() {
+  const grid = document.getElementById('modeGrid');
+  grid.innerHTML = '';
+  for (const [id, m] of Object.entries(PRACTICE_MODES)) {
+    const card = document.createElement('div');
+    card.className = 'mode-card';
+    card.innerHTML = `<div class="icon">${m.name.split(' ')[0]}</div>
+      <div class="name">${m.name.split(' ').slice(1).join(' ')}</div>
+      <div class="desc">${m.desc}</div>`;
+    card.onclick = () => selectMode(id);
+    grid.appendChild(card);
+  }
+}
+
+// ════════════════════════════════════════════════════════════
+// TAB SWITCHING
+// ════════════════════════════════════════════════════════════
+function switchTab(name) {
+  document.querySelectorAll('.tab').forEach((t,i) => t.classList.toggle('active', ['practice','history','progress'][i]===name));
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.getElementById('panel-'+name).classList.add('active');
+  if (name==='history')  renderHistory();
+  if (name==='progress') renderProgress();
+}
+
+// ════════════════════════════════════════════════════════════
+// MODE SELECT / MISSION VIEW
+// ════════════════════════════════════════════════════════════
+function selectMode(id) {
+  state.currentMode = id;
+  state.topicRevealed = false;
+  state.audioBlob = null;
+  state.analysisResult = null;
+  state.audioChunks = [];
+
+  const m = PRACTICE_MODES[id];
+  document.getElementById('mode-select').style.display = 'none';
+  document.getElementById('mission-view').style.display = 'block';
+  document.getElementById('missionTitle').textContent = m.name;
+
+  // targets
+  const g = m.goals;
+  document.getElementById('targetsDisplay').innerHTML =
+    `<div class="target-item"><span class="t-icon">⏱️</span>${m.min}-${m.max}s</div>
+     <div class="target-item"><span class="t-icon">🗣️</span>Filler ≤ ${g.filler_pct}%</div>
+     <div class="target-item"><span class="t-icon">⚡</span>${g.wpm_min}-${g.wpm_max} WPM</div>
+     <div class="target-item"><span class="t-icon">💎</span>Clarity ≥ ${g.clarity_min}/100</div>`;
+
+  // tips
+  document.getElementById('tipsDisplay').innerHTML = m.tips.map((t,i)=>`<div class="tip"><strong>${i+1}.</strong> ${t}</div>`).join('');
+
+  // rec target label
+  document.getElementById('rtTarget').textContent  = `Target: ${m.target}s`;
+  document.getElementById('rtTargetImp').textContent = `Target: ${m.target}s`;
+
+  const isImpromptu = (id === 'impromptu' || id === 'interview');
+
+  // topic section
+  if (isImpromptu) {
+    document.getElementById('topicSection').style.display  = 'block';
+    document.getElementById('impromptuSide').style.display = 'block';
+    document.getElementById('mainRecArea').style.display   = 'none';
+
+    state.currentTopic = id === 'interview'
+      ? INTERVIEW_QUESTIONS[Math.floor(Math.random()*INTERVIEW_QUESTIONS.length)]
+      : IMPROMPTU_TOPICS[Math.floor(Math.random()*IMPROMPTU_TOPICS.length)];
+    document.getElementById('topicText').textContent = `"${state.currentTopic}"`;
+    document.getElementById('revealOverlay').classList.remove('hidden');
+    document.getElementById('rollBtn').style.display = 'none';
+  } else {
+    document.getElementById('topicSection').style.display  = 'none';
+    document.getElementById('impromptuSide').style.display = 'none';
+    document.getElementById('mainRecArea').style.display   = 'block';
+  }
+
+  // hide analyze / results / spinner
+  document.getElementById('analyzeBtn').style.display = 'none';
+  document.getElementById('analyzeBtn').disabled = true;
+  document.getElementById('spinner').classList.remove('visible');
+  document.getElementById('results').classList.remove('visible');
+  document.getElementById('recTimer').classList.remove('visible');
+  document.getElementById('recTimerImp').classList.remove('visible');
+  resetRecBtn();
+}
+
+function backToModes() {
+  stopRecording();
+  state.currentMode = null;
+  document.getElementById('mode-select').style.display  = 'block';
+  document.getElementById('mission-view').style.display = 'none';
+  document.getElementById('results').classList.remove('visible');
+}
+
+function retryMission() {
+  state.audioBlob = null;
+  state.analysisResult = null;
+  state.audioChunks = [];
+  state.topicRevealed = false;
+
+  document.getElementById('analyzeBtn').style.display = 'none';
+  document.getElementById('results').classList.remove('visible');
+  document.getElementById('recTimer').classList.remove('visible');
+  document.getElementById('recTimerImp').classList.remove('visible');
+  resetRecBtn();
+
+  const id = state.currentMode;
+  const isImpromptu = (id === 'impromptu' || id === 'interview');
+  if (isImpromptu) {
+    document.getElementById('revealOverlay').classList.remove('hidden');
+    document.getElementById('rollBtn').style.display = 'none';
+    clearInterval(state.prepTimerInterval);
+    state.prepTimerInterval = null;
+    document.getElementById('prepTimer').className = 'prep-timer green';
+    document.getElementById('prepTime').textContent = '30';
+  }
+}
+
+// ════════════════════════════════════════════════════════════
+// IMPROMPTU: REVEAL + PREP TIMER
+// ════════════════════════════════════════════════════════════
+function revealTopic() {
+  state.topicRevealed = true;
+  document.getElementById('revealOverlay').classList.add('hidden');
+  document.getElementById('rollBtn').style.display = 'block';
+  startPrepTimer();
+}
+
+function rollTopic() {
+  const id = state.currentMode;
+  state.currentTopic = id === 'interview'
+    ? INTERVIEW_QUESTIONS[Math.floor(Math.random()*INTERVIEW_QUESTIONS.length)]
+    : IMPROMPTU_TOPICS[Math.floor(Math.random()*IMPROMPTU_TOPICS.length)];
+  document.getElementById('topicText').textContent = `"${state.currentTopic}"`;
+  // restart prep timer
+  clearInterval(state.prepTimerInterval);
+  startPrepTimer();
+}
+
+function startPrepTimer() {
+  const start = Date.now();
+  const el = document.getElementById('prepTime');
+  const wrap = document.getElementById('prepTimer');
+  clearInterval(state.prepTimerInterval);
+  state.prepTimerInterval = setInterval(() => {
+    const rem = Math.max(0, 30 - (Date.now()-start)/1000);
+    el.textContent = rem <= 0 ? '—' : Math.ceil(rem).toString();
+    wrap.className = 'prep-timer ' + (rem > 10 ? 'green' : rem > 0 ? 'red' : 'done');
+    if (rem <= 0) { clearInterval(state.prepTimerInterval); state.prepTimerInterval = null; }
+  }, 200);
+}
+
+// ════════════════════════════════════════════════════════════
+// RECORDING
+// ════════════════════════════════════════════════════════════
+async function toggleRecord() {
+  if (state.isRecording) { stopRecording(); return; }
+
+  // request mic
+  let stream;
+  try {
+    stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+  } catch(e) {
+    alert('Microphone access denied. Please allow mic access and try again.');
+    return;
+  }
+
+  state.audioChunks = [];
+  state.mediaRecorder = new MediaRecorder(stream, { mimeType: 'audio/webm' });
+
+  state.mediaRecorder.ondataavailable = e => {
+    if(e.data.size) state.audioChunks.push(e.data);
+  };
+  
+  state.mediaRecorder.onstop = () => {
+    state.audioBlob = new Blob(state.audioChunks, { type:'audio/webm' });
+    state.duration = (Date.now() - state.recordStartTime) / 1000;
+    showAnalyzeBtn();
+  };
+  state.mediaRecorder.start();
+  state.isRecording = true;
+  state.recordStartTime = Date.now();
+
+  // stop all tracks on stream when done
+  state._stream = stream;
+
+  setRecBtnRecording();
+  startRecTimer();
+}
+
+function stopRecording() {
+  if (!state.isRecording) return;
+  state.isRecording = false;
+  if (state.mediaRecorder && state.mediaRecorder.state !== 'inactive') state.mediaRecorder.stop();
+  if (state._stream) { state._stream.getTracks().forEach(t => t.stop()); state._stream = null; }
+  clearInterval(state.recTimerInterval); state.recTimerInterval = null;
+  resetRecBtn();
+}
+
+function setRecBtnRecording() {
+  const isImp = (state.currentMode==='impromptu'||state.currentMode==='interview');
+  const btn = document.getElementById(isImp ? 'recBtnImp' : 'recBtn');
+  const lbl = document.getElementById(isImp ? 'recLabelImp' : 'recLabel');
+  btn.classList.add('recording'); btn.textContent = '⏹';
+  lbl.textContent = 'Tap to Stop';
+}
+function resetRecBtn() {
+  ['recBtn','recBtnImp'].forEach(id => {
+    const b = document.getElementById(id);
+    b.classList.remove('recording'); b.textContent = '🎤';
+  });
+  ['recLabel','recLabelImp'].forEach(id => document.getElementById(id).textContent = 'Tap to Record');
+}
+
+function startRecTimer() {
+  const isImp = (state.currentMode==='impromptu'||state.currentMode==='interview');
+  const timerEl = document.getElementById(isImp ? 'recTimerImp' : 'recTimer');
+  const timeEl  = document.getElementById(isImp ? 'rtTimeImp'  : 'rtTime');
+  timerEl.classList.add('visible');
+  clearInterval(state.recTimerInterval);
+  state.recTimerInterval = setInterval(() => {
+    const elapsed = (Date.now() - state.recordStartTime) / 1000;
+    timeEl.textContent = elapsed.toFixed(1) + 's';
+    // color
+    const target = PRACTICE_MODES[state.currentMode].target;
+    timerEl.style.borderColor = elapsed < target*0.8 ? 'var(--teal)' : elapsed < target ? '#e67e22' : 'var(--red)';
+  }, 100);
+}
+
+function showAnalyzeBtn() {
+  const btn = document.getElementById('analyzeBtn');
+  btn.style.display = 'block';
+  btn.disabled = false;
+}
+
+// ════════════════════════════════════════════════════════════
+// ANALYSIS (Gemini API)
+// ════════════════════════════════════════════════════════════
+async function analyzeAudio() {
+  document.getElementById('analyzeBtn').style.display = 'none';
+  document.getElementById('spinner').classList.add('visible');
+
+  try {
+    const formData = new FormData();
+    formData.append('audio', state.audioBlob, 'audio.webm');
+
+    const res = await fetch('/analyze', {
+      method: 'POST',
+      body: formData
+    });
+
+    const parsed = await res.json();
+    if (!parsed.success) throw new Error(parsed.error || 'Unknown server error');
+
+    state.analysisResult = parsed.data;
+    
+    renderResults(parsed.data);
+
+    state.history.push({
+      mode: state.currentMode,
+      topic: state.currentTopic,
+      duration: state.duration,
+      timestamp: new Date().toISOString(),
+      data: parsed.data
+    });
+
+  } catch(e) {
+    alert('Analysis error: ' + e.message);
+  } finally {
+    document.getElementById('spinner').classList.remove('visible');
+  }
+}
+
+// ════════════════════════════════════════════════════════════
+// RENDER RESULTS
+// ════════════════════════════════════════════════════════════
+function renderResults(data) {
+  document.getElementById('results').classList.add('visible');
+
+  const words    = data.words || [];
+  const summary  = data.summary || {};
+  const mode     = PRACTICE_MODES[state.currentMode];
+  const g        = mode.goals;
+
+  // --- target cards ---
+  const fillerCount = words.filter(w=>w.filler).length;
+  const fillerPct   = words.length ? (fillerCount/words.length*100) : 0;
+  const wpm         = summary.average_speaking_rate || 0;
+  const clarity     = summary.clarity_score || 0;
+  const dur         = state.duration;
+
+  const checks = [
+    { label:'Duration', val:`${dur.toFixed(0)}s`, target:`${mode.min}-${mode.max}s`, pass: dur>=mode.min && dur<=mode.max },
+    { label:'Filler',   val:`${fillerPct.toFixed(1)}%`, target:`≤${g.filler_pct}%`, pass: fillerPct<=g.filler_pct },
+    { label:'Pace',     val:`${wpm} WPM`, target:`${g.wpm_min}-${g.wpm_max}`, pass: wpm>=g.wpm_min && wpm<=g.wpm_max },
+    { label:'Clarity',  val:`${clarity}/100`, target:`≥${g.clarity_min}`, pass: clarity>=g.clarity_min }
+  ];
+
+  document.getElementById('targetCards').innerHTML = checks.map(c=>
+    `<div class="target-card ${c.pass?'pass':'fail'}">
+      <div class="tc-label">${c.pass?'✅':'❌'} ${c.label}</div>
+      <div class="tc-val">${c.val}</div>
+      <div class="tc-target">Target: ${c.target}</div>
+    </div>`
+  ).join('');
+
+  // --- transcript ---
+  const sentences = data.sentences || [];
+  let wi = 0;
+  let html = '';
+  for (const sent of sentences) {
+    const hasErr = sent.grammar_errors && sent.grammar_errors.length;
+    const tooltip = hasErr ? `Grammar: ${sent.grammar_errors.join(', ')}` : '';
+    html += `<div class="${hasErr?'sentence-err':''}" ${hasErr?`title="${tooltip}"`:''}> `;
+    const sentWords = (sent.text||'').split(/(\s+)/);
+    for (const token of sentWords) {
+      if (!token.trim()) { html += token; continue; }
+      const clean = token.replace(/[.,!?;:'"]/g,'').toLowerCase();
+      let cls = '';
+      if (wi < words.length) {
+        const wp = words[wi];
+        const wpClean = (wp.word||'').replace(/[.,!?;:'"]/g,'').toLowerCase();
+        if (clean === wpClean) {
+          if (wp.mumble)  cls = 'w-mumble';
+          else if (wp.mispronounced && wp.mispronounced.length) cls = 'w-mispr';
+          else if (wp.filler) cls = 'w-filler';
+          wi++;
+        }
+      }
+      html += cls ? `<span class="${cls}" title="${cls==='w-mispr'?'Mispronounced: '+(words[wi-1]?.mispronounced||[]).join(', '):cls==='w-mumble'?'Mumbled':'Filler word'}">${token}</span> ` : token+' ';
+    }
+    html += '</div>';
+  }
+  document.getElementById('transcriptHTML').innerHTML = html;
+
+  // --- audio playback ---
+  const url = URL.createObjectURL(state.audioBlob);
+  document.getElementById('audioPlayback').src = url;
+
+  // --- recommendations ---
+  const recs = summary.Recommendations || [];
+  document.getElementById('recsHTML').innerHTML = recs.map(r => {
+    const parts = r.split(' - ');
+    const pri = parts.pop();
+    const text = parts.join(' - ');
+    const cls = pri==='1'?'':'pri '+(pri==='2'?'p2':'p3');
+    return `<div class="rec-item"><span class="pri ${pri==='1'?'':'p'+pri}">${pri==='1'?'High':pri==='2'?'Med':'Low'}</span>${text}</div>`;
+  }).join('');
+}
+
+// ════════════════════════════════════════════════════════════
+// HISTORY
+// ════════════════════════════════════════════════════════════
+function renderHistory() {
+  const el = document.getElementById('historyContent');
+  if (!state.history.length) { el.innerHTML = '<div class="empty">🎮 No missions yet this session.<br>Start practicing!</div>'; return; }
+
+  const h = state.history;
+  const avgWpm     = h.reduce((a,e)=>(a+(e.data?.summary?.average_speaking_rate||0)),0)/h.length;
+  const avgClarity = h.reduce((a,e)=>(a+(e.data?.summary?.clarity_score||0)),0)/h.length;
+  const avgFluency = h.reduce((a,e)=>(a+(e.data?.summary?.fluency_score||0)),0)/h.length;
+
+  let html = `<div class="stat-row">
+    <div class="stat-box"><div class="sb-label">Missions</div><div class="sb-val">${h.length}</div></div>
+    <div class="stat-box"><div class="sb-label">Avg Pace</div><div class="sb-val">${avgWpm.toFixed(0)}</div></div>
+    <div class="stat-box"><div class="sb-label">Avg Clarity</div><div class="sb-val">${avgClarity.toFixed(0)}</div></div>
+    <div class="stat-box"><div class="sb-label">Avg Fluency</div><div class="sb-val">${avgFluency.toFixed(0)}</div></div>
+  </div>`;
+
+  h.slice().reverse().forEach((entry, i) => {
+    const modeName = PRACTICE_MODES[entry.mode]?.name || 'Unknown';
+    const d = entry.data?.summary || {};
+    const words = entry.data?.words || [];
+    const fillerPct = words.length ? (words.filter(w=>w.filler).length/words.length*100) : 0;
+    const misProPct = words.length ? (words.filter(w=>w.mispronounced&&w.mispronounced.length).length/words.length*100) : 0;
+    const t = new Date(entry.timestamp);
+    const timeStr = `${t.getMonth()+1}/${t.getDate()} ${t.getHours()}:${String(t.getMinutes()).padStart(2,'0')}`;
+
+    html += `<div class="history-item" onclick="this.classList.toggle('open')">
+      <div class="hi-head"><span class="hi-mode">${modeName}</span><span class="hi-time">${timeStr} · ${entry.duration.toFixed(0)}s</span></div>
+      <div class="hi-body">
+        <div class="hi-stats">
+          <div><div class="hs-label">Words</div>${words.length}</div>
+          <div><div class="hs-label">WPM</div>${d.average_speaking_rate||0}</div>
+          <div><div class="hs-label">Clarity</div>${d.clarity_score||0}/100</div>
+          <div><div class="hs-label">Fluency</div>${d.fluency_score||0}/100</div>
+          <div><div class="hs-label">Filler</div>${fillerPct.toFixed(1)}%</div>
+          <div><div class="hs-label">Mispron.</div>${misProPct.toFixed(1)}%</div>
+        </div>
+      </div>
+    </div>`;
+  });
+  el.innerHTML = html;
+}
+
+// ════════════════════════════════════════════════════════════
+// PROGRESS (simple canvas charts)
+// ════════════════════════════════════════════════════════════
+function renderProgress() {
+  const el = document.getElementById('progressContent');
+  if (state.history.length < 2) {
+    el.innerHTML = '<div class="empty">Complete at least 2 missions to see progress charts.</div>';
+    return;
+  }
+  const h = state.history;
+  const clarity = h.map(e => e.data?.summary?.clarity_score || 0);
+  const fluency = h.map(e => e.data?.summary?.fluency_score || 0);
+  const words   = h.map(e => e.data?.words || []);
+  const fillerPcts   = words.map(w => w.length ? w.filter(x=>x.filler).length/w.length*100 : 0);
+  const misprPcts    = words.map(w => w.length ? w.filter(x=>x.mispronounced&&x.mispronounced.length).length/w.length*100 : 0);
+
+  el.innerHTML = `
+    <div class="chart-wrap"><h3>Clarity & Fluency</h3><canvas id="chartCF"></canvas></div>
+    <div class="chart-wrap"><h3>Error Rates (%)</h3><canvas id="chartErr"></canvas></div>
+    <div class="improve-row" id="improveCards"></div>`;
+
+  drawLineChart('chartCF', [
+    { label:'Clarity', color:'#4facfe', data: clarity },
+    { label:'Fluency', color:'#2ecc71', data: fluency }
+  ], 0, 100);
+
+  drawLineChart('chartErr', [
+    { label:'Filler %',  color:'#f39c12', data: fillerPcts },
+    { label:'Mispr. %',  color:'#e74c3c', data: misprPcts }
+  ], 0, Math.max(10, ...fillerPcts, ...misprPcts)*1.2);
+
+  // improvement cards
+  const first = h[0], last = h[h.length-1];
+  const fw = first.data?.words||[], lw = last.data?.words||[];
+  const fFillerPct = fw.length ? fw.filter(x=>x.filler).length/fw.length*100 : 0;
+  const lFillerPct = lw.length ? lw.filter(x=>x.filler).length/lw.length*100 : 0;
+  const fMisprPct  = fw.length ? fw.filter(x=>x.mispronounced&&x.mispronounced.length).length/fw.length*100 : 0;
+  const lMisprPct  = lw.length ? lw.filter(x=>x.mispronounced&&x.mispronounced.length).length/lw.length*100 : 0;
+
+  const imp = [
+    { label:'Filler %',   after:lFillerPct,  delta:lFillerPct-fFillerPct,  lower:true },
+    { label:'Mispr. %',   after:lMisprPct,   delta:lMisprPct-fMisprPct,   lower:true },
+    { label:'Clarity',    after:last.data?.summary?.clarity_score||0, delta:(last.data?.summary?.clarity_score||0)-(first.data?.summary?.clarity_score||0), lower:false }
+  ];
+
+  document.getElementById('improveCards').innerHTML = imp.map(c => {
+    const good = c.lower ? c.delta <= 0 : c.delta >= 0;
+    const bg = good ? 'var(--teal)' : 'var(--red)';
+    const sign = c.delta > 0 ? '+' : '';
+    return `<div class="improve-card" style="background:${bg}">
+      <div class="ic-label">${c.label}</div>
+      <div class="ic-val">${c.after.toFixed(1)}${c.label.includes('Clarity')?'':'' }</div>
+      <div class="ic-delta">${sign}${c.delta.toFixed(1)} from first</div>
+    </div>`;
+  }).join('');
+}
+
+function drawLineChart(canvasId, series, yMin, yMax) {
+  const canvas = document.getElementById(canvasId);
+  const dpr = window.devicePixelRatio || 1;
+  const rect = canvas.getBoundingClientRect();
+  canvas.width = rect.width * dpr;
+  canvas.height = 180 * dpr;
+  canvas.style.height = '180px';
+  const ctx = canvas.getContext('2d');
+  ctx.scale(dpr, dpr);
+  const W = rect.width, H = 180;
+  const padL=36, padR=12, padT=12, padB=24;
+  const cW = W-padL-padR, cH = H-padT-padB;
+  const count = series[0].data.length;
+
+  ctx.clearRect(0,0,W,H);
+
+  // grid
+  ctx.strokeStyle='#1e3a5f'; ctx.lineWidth=1;
+  for (let i=0;i<=4;i++) {
+    const y = padT + cH*i/4;
+    ctx.beginPath(); ctx.moveTo(padL,y); ctx.lineTo(W-padR,y); ctx.stroke();
+    ctx.fillStyle='#5a7a9a'; ctx.font='10px Inter'; ctx.textAlign='right';
+    ctx.fillText((yMax-(yMax-yMin)*i/4).toFixed(0), padL-6, y+3);
+  }
+
+  // x labels
+  ctx.fillStyle='#5a7a9a'; ctx.font='10px Inter'; ctx.textAlign='center';
+  for (let i=0;i<count;i++) {
+    const x = padL + cW*i/(count-1||1);
+    ctx.fillText('T'+(i+1), x, H-6);
+  }
+
+  // legend
+  let lx = padL;
+  series.forEach(s => {
+    ctx.fillStyle=s.color; ctx.fillRect(lx,2,10,10);
+    ctx.fillStyle='#8ab4d4'; ctx.font='9px Inter'; ctx.textAlign='left';
+    ctx.fillText(s.label, lx+14, 11); lx += 70;
+  });
+
+  // lines
+  series.forEach(s => {
+    ctx.strokeStyle=s.color; ctx.lineWidth=2.5; ctx.lineJoin='round';
+    ctx.beginPath();
+    s.data.forEach((v,i) => {
+      const x = padL + cW*i/(count-1||1);
+      const y = padT + cH*(1-(v-yMin)/(yMax-yMin));
+      i===0 ? ctx.moveTo(x,y) : ctx.lineTo(x,y);
+    });
+    ctx.stroke();
+    // dots
+    ctx.fillStyle=s.color;
+    s.data.forEach((v,i) => {
+      const x = padL + cW*i/(count-1||1);
+      const y = padT + cH*(1-(v-yMin)/(yMax-yMin));
+      ctx.beginPath(); ctx.arc(x,y,3.5,0,Math.PI*2); ctx.fill();
+    });
+  });
+}
+
+// ════════════════════════════════════════════════════════════
+// NEW SESSION
+// ════════════════════════════════════════════════════════════
+function newSession() {
+  if (state.history.length && !confirm('Start a new session? This will clear your current history.')) return;
+  state.history = [];
+  state.currentMode = null;
+  document.getElementById('mode-select').style.display  = 'block';
+  document.getElementById('mission-view').style.display = 'none';
+}
+
+// ════════════════════════════════════════════════════════════
+init();
+</script>
+</body>
+</html>
